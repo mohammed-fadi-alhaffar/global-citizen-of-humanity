@@ -1,5 +1,5 @@
 // Global Citizen of Humanity — service worker (installability + offline shell)
-const CACHE = 'gch-v17-20261229';
+const CACHE = 'gch-v15-20261229';
 const SHELL = [
   './',
   './index.html',

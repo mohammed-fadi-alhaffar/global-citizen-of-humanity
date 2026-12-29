@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate icons and main logo from provided logo
+      - name: Generate icons, main logo and dark theme
         run: |
           pip install --quiet pillow
           python3 <<'PY'
@@ -32,6 +32,7 @@ jobs:
           save(512, 'icon-maskable-512.png')
           save(180, 'apple-touch-icon.png')
           save(64, 'favicon.png')
+          save(32, 'favicon-32.png')
           im.resize((256, 256), Image.LANCZOS).save('favicon.ico', sizes=[(16,16),(32,32),(48,48)])
           for size, name in [(192, 'favicon.svg'), (512, 'logo.svg')]:
               buf = io.BytesIO()
@@ -43,26 +44,53 @@ jobs:
           og.save('og-image.png')
           if src != 'gch-logo.jpg':
               os.replace(src, 'gch-logo.jpg')
-          ver = '?v=20261229-4'
-          pat = re.compile(r'(logo\.svg|favicon\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable(?:-512)?)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
+          ver = '?v=20261229-5'
+          pat = re.compile(r'(logo\.svg|favicon(?:-32)?\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable(?:-512)?)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
+          dark = [
+            ('--deep:#062a63', '--deep:#041a3d'),
+            ('--pale:#eaf4ff', '--pale:#0d2f5c'),
+            ('--ink:#102a43', '--ink:#eaf4ff'),
+            ('background:linear-gradient(180deg,#eaf4ff,#fff 40%)', 'background:linear-gradient(180deg,#062a63,#041a3d 45%,#03122b)'),
+            ('background:radial-gradient(circle at 50% -10%,#1e88e5,var(--blue) 48%,var(--deep))', 'background:radial-gradient(circle at 50% -10%,#1565c0,#0b3d91 48%,#041a3d)'),
+            ('a{color:var(--blue)}', 'a{color:#7fd4ff}'),
+            ('h2{color:var(--blue);', 'h2{color:#90caf9;'),
+            ('.card{background:#fff;border:1px solid #d6e9ff;', '.card{background:#0a2a52;border:1px solid #1e4f8a;'),
+            ('box-shadow:0 8px 24px rgba(6,42,99,.10)', 'box-shadow:0 8px 24px rgba(0,0,0,.35)'),
+            ('.card b{color:var(--blue)}', '.card b{color:#90caf9}'),
+            ('.division{background:#fff;border:1px solid #d6e9ff;', '.division{background:#0a2a52;border:1px solid #1e4f8a;'),
+            ('.division b{color:var(--deep);', '.division b{color:#d8efff;'),
+            ('ol.goals li{background:#fff;', 'ol.goals li{background:#0a2a52;'),
+            ('.note{background:#fff8e1;', '.note{background:#332a08;color:#ffe9a8;'),
+            ('input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #b9d6f7;', 'input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #1e4f8a;background:#071f42;color:#fff;'),
+            ('.avatar{width:54px;height:54px;border-radius:50%;background:var(--pale);color:var(--blue);', '.avatar{width:54px;height:54px;border-radius:50%;background:var(--pale);color:var(--sky);'),
+            ('background:#062a63f2', 'background:#041a3df2'),
+            ('.stage{background:#062a63;', '.stage{background:#041a3d;'),
+            ('content="#0b3d91">', 'content="#041a3d">'),
+          ]
           for f in glob.glob('*.html') + glob.glob('*.md') + glob.glob('*.js') + glob.glob('*.css') + ['manifest.webmanifest']:
               if f == 'sw.js':
                   continue
               t = open(f, encoding='utf-8').read()
               t2 = pat.sub(lambda m: m.group(1) + ver, t)
               t2 = re.sub(r'alt="شعار[^"]*"', 'alt="شعار مُواطِن في الإنسانية العالمية"', t2)
+              t2 = re.sub(r'(header img\{[^}]*?padding:)\d+px', r'\g<1>3px', t2)
+              for a, b in dark:
+                  t2 = t2.replace(a, b)
+              if f == 'manifest.webmanifest':
+                  t2 = t2.replace('"background_color":"#ffffff"', '"background_color":"#041a3d"').replace('"background_color": "#ffffff"', '"background_color": "#041a3d"')
+                  t2 = t2.replace('"theme_color":"#0b3d91"', '"theme_color":"#041a3d"').replace('"theme_color": "#0b3d91"', '"theme_color": "#041a3d"')
               if t2 != t:
                   open(f, 'w', encoding='utf-8').write(t2)
           if os.path.exists('sw.js'):
               t = open('sw.js', encoding='utf-8').read()
-              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v6-20261229'", t)
+              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v7-20261229'", t)
               t = pat.sub(lambda m: m.group(1) + ver, t)
               open('sw.js', 'w', encoding='utf-8').write(t)
-          print('main logo and icons generated')
+          print('dark theme, narrow logo ring and icons generated')
           PY
-      - name: Commit generated logo and icons
+      - name: Commit generated changes
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Use provided logo as sole main logo and site icons' && git push; fi
+          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Darken page background and narrow white ring around logo' && git push; fi

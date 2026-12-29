@@ -34,6 +34,7 @@ jobs:
           mask = Image.new('RGB', (512, 512), bg)
           mask.paste(im.resize((410, 410), Image.LANCZOS), (51, 51))
           mask.save('icon-maskable.png')
+          mask.save('icon-maskable-512.png')
           im.resize((256, 256), Image.LANCZOS).save('favicon.ico', sizes=[(16,16),(32,32),(48,48)])
           for size, name in [(192, 'favicon.svg'), (512, 'logo.svg')]:
               buf = io.BytesIO()
@@ -45,8 +46,8 @@ jobs:
           og.save('og-image.png')
           if src != 'gch-logo.jpg':
               os.replace(src, 'gch-logo.jpg')
-          ver = '?v=20261229-2'
-          pat = re.compile(r'(logo\.svg|favicon\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
+          ver = '?v=20261229-3'
+          pat = re.compile(r'(logo\.svg|favicon\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable(?:-512)?)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
           for f in glob.glob('*.html') + glob.glob('*.md') + glob.glob('*.js') + glob.glob('*.css') + ['manifest.webmanifest']:
               if f == 'sw.js':
                   continue
@@ -57,7 +58,7 @@ jobs:
                   open(f, 'w', encoding='utf-8').write(t2)
           if os.path.exists('sw.js'):
               t = open('sw.js', encoding='utf-8').read()
-              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v4-20261229'", t)
+              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v5-20261229'", t)
               t = pat.sub(lambda m: m.group(1) + ver, t)
               open('sw.js', 'w', encoding='utf-8').write(t)
           print('main logo and icons generated')

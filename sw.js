@@ -1,18 +1,18 @@
 // Global Citizen of Humanity — service worker (installability + offline shell)
-const CACHE = 'gch-v13-20261229';
+const CACHE = 'gch-v14-20261229';
 const SHELL = [
   './',
   './index.html',
   './join.html',
   './members.html',
   './live.html',
-  './manifest.webmanifest?v=20261229-11',
-  './logo.svg?v=20261229-11',
-  './favicon.ico?v=20261229-11',
-  './icon-192.png?v=20261229-11',
-  './icon-512.png?v=20261229-11',
-  './icon-maskable-512.png?v=20261229-11',
-  './apple-touch-icon.png?v=20261229-11'
+  './manifest.webmanifest?v=20261229-12',
+  './logo.svg?v=20261229-12',
+  './favicon.ico?v=20261229-12',
+  './icon-192.png?v=20261229-12',
+  './icon-512.png?v=20261229-12',
+  './icon-maskable-512.png?v=20261229-12',
+  './apple-touch-icon.png?v=20261229-12'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,33 @@
+name: Extract icons update
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract package to repository root
+        run: |
+          set -e
+          rm -rf /tmp/icons-update
+          mkdir -p /tmp/icons-update
+          unzip -o global-citizen-icons-update.zip -d /tmp/icons-update
+          rm -rf /tmp/icons-update/__MACOSX /tmp/icons-update/.github
+          find /tmp/icons-update -type f -print
+          shopt -s dotglob nullglob
+          entries=(/tmp/icons-update/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            cp -a "${entries[0]}/." .
+          else
+            cp -a /tmp/icons-update/. .
+          fi
+          rm -f global-citizen-icons-update.zip
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --quiet || git commit -m "Update icons and manifest"
+          git push

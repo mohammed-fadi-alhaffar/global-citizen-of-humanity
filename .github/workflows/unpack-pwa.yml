@@ -1,0 +1,47 @@
+name: Unpack PWA update
+on:
+  push:
+    paths:
+      - 'global-citizen-pwa-update.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip contents into repository root
+        run: |
+          set -e
+          test -f global-citizen-pwa-update.zip
+          rm -rf /tmp/pwa
+          mkdir -p /tmp/pwa
+          unzip -o global-citizen-pwa-update.zip -d /tmp/pwa
+          rm -rf /tmp/pwa/__MACOSX
+          find /tmp/pwa -name .DS_Store -delete
+          SRC=/tmp/pwa
+          count=$(find /tmp/pwa -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$count" -eq 1 ]; then
+            only=$(find /tmp/pwa -mindepth 1 -maxdepth 1)
+            if [ -d "$only" ] && { [ -f "$only/index.html" ] || [ -f "$only/sw.js" ] || [ -f "$only/manifest.webmanifest" ] || [ -f "$only/manifest.json" ]; }; then
+              SRC="$only"
+            fi
+          fi
+          echo "Unpacking from: $SRC"
+          find "$SRC" -type f | sort
+          cp -a "$SRC"/. ./
+          rm -f global-citizen-pwa-update.zip
+          rm -f .github/workflows/unpack-pwa.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update PWA files from global-citizen-pwa-update.zip"
+            git push
+          fi

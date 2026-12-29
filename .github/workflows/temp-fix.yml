@@ -34,7 +34,7 @@ jobs:
           w,h=out.size
           open('logo-white.svg','w',encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><image width="{w}" height="{h}" href="data:image/png;base64,{b64}"/></svg>')
           style='<style id="temp-hide-menu-donate-search">.gch-menu-btn,.gch-search-btn,.gch-donate,.gch-menu-panel,.gch-search-panel,.gch-side{display:none!important}.gch-bar{justify-content:center!important}.gch-logo,.gch-brand img,#splash img{background:transparent!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}</style>'
-          for fn in ['index.html','join.html','manifest.webmanifest','.github/workflows/update-icons.yml']:
+          for fn in ['index.html','join.html','manifest.webmanifest']:
               if not os.path.exists(fn): continue
               s=open(fn,encoding='utf-8').read(); orig=s
               for o in OLD: s=s.replace(o,NEW)
@@ -49,6 +49,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- ':!.github/workflows'
           git diff --cached --quiet || git commit -m "Fix Arabic site name, white transparent logo, hide menu donate search temporarily"
           git push

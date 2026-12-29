@@ -10,45 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow
-      - name: Fix name logo and hide menu donate search
+      - name: Header only Arabic name
         run: |
           python3 - << 'PY'
-          import re, base64, io, os
-          from PIL import Image
-          OLD=['مُواطِن في الإنسانية العالمية','مواطن في الإنسانية العالمية','مُواطِن في الإنسانية','مواطن في الإنسانية']
-          NEW='مواطنة عالمية للإنسانية'
-          svg=open('logo.svg',encoding='utf-8',errors='ignore').read()
-          m=re.search(r'base64,([A-Za-z0-9+/=\s]+)',svg)
-          raw=base64.b64decode(m.group(1))
-          im=Image.open(io.BytesIO(raw)).convert('RGB')
-          gray=im.convert('L')
-          alpha=gray.point(lambda v: 0 if v<48 else min(255,int((v-48)*2.4)))
-          out=Image.new('RGBA',im.size,(255,255,255,0))
-          out.putalpha(alpha)
-          bbox=alpha.getbbox()
-          if bbox: out=out.crop(bbox)
-          out.save('logo-white.png')
-          buf=io.BytesIO(); out.save(buf,format='PNG')
-          b64=base64.b64encode(buf.getvalue()).decode()
-          w,h=out.size
-          open('logo-white.svg','w',encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><image width="{w}" height="{h}" href="data:image/png;base64,{b64}"/></svg>')
-          style='<style id="temp-hide-menu-donate-search">.gch-menu-btn,.gch-search-btn,.gch-donate,.gch-menu-panel,.gch-search-panel,.gch-side{display:none!important}.gch-bar{justify-content:center!important}.gch-logo,.gch-brand img,#splash img{background:transparent!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}</style>'
-          for fn in ['index.html','join.html','manifest.webmanifest']:
-              if not os.path.exists(fn): continue
-              s=open(fn,encoding='utf-8').read(); orig=s
-              for o in OLD: s=s.replace(o,NEW)
-              if fn.endswith('.html'):
-                  s=re.sub(r'src="logo\.svg[^"]*"','src="logo-white.png"',s)
-              if fn=='index.html':
-                  s=re.sub(r'<style id="temp-hide-menu-donate-search">.*?</style>','',s,flags=re.S)
-                  s=s.replace('</head>',style+'</head>',1)
-              if s!=orig: open(fn,'w',encoding='utf-8').write(s); print('updated',fn)
+          import re, glob
+          header = '<header class="gch-main-header"><div class="gch-bar"><div class="gch-center"><span class="gch-name">مواطنة عالمية للانسانية</span></div></div></header>'
+          for path in glob.glob('**/*.html', recursive=True):
+              s = open(path, encoding='utf-8').read()
+              s2, n = re.subn(r'<header\b[^>]*>.*?</header>', header, s, flags=re.S)
+              if n:
+                  open(path, 'w', encoding='utf-8').write(s2)
+                  print(path, n)
           PY
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- ':!.github/workflows'
-          git diff --cached --quiet || git commit -m "Fix Arabic site name, white transparent logo, hide menu donate search temporarily"
+          rm .github/workflows/temp-fix.yml
+          git add -A
+          git diff --cached --quiet || git commit -m "Header only Arabic name"
           git push

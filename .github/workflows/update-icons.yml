@@ -17,9 +17,7 @@ jobs:
           python3 <<'PY'
           import base64, io, os, re, glob
           from PIL import Image, ImageOps, ImageFilter
-          src = 'IMG-20261229-WA0024_19_7myf.jpg'
-          if not os.path.exists(src):
-              src = 'gch-logo.jpg'
+          src = 'gch-logo.jpg'
           im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
           w, h = im.size
           s = min(w, h)
@@ -42,48 +40,28 @@ jobs:
           og = im.resize((1200, 1200), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40)).crop((0, 285, 1200, 915))
           og.paste(im.resize((630, 630), Image.LANCZOS), (285, 0))
           og.save('og-image.png')
-          if src != 'gch-logo.jpg':
-              os.replace(src, 'gch-logo.jpg')
-          ver = '?v=20261229-7'
+          ver = '?v=20261229-8'
           pat = re.compile(r'(logo\.svg|favicon(?:-32)?\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable(?:-512)?)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
-          dark = [
-            ('--deep:#062a63', '--deep:#041a3d'),
-            ('--pale:#eaf4ff', '--pale:#0d2f5c'),
-            ('--ink:#102a43', '--ink:#eaf4ff'),
-            ('background:linear-gradient(180deg,#eaf4ff,#fff 40%)', 'background:linear-gradient(180deg,#062a63,#041a3d 45%,#03122b)'),
-            ('a{color:var(--blue)}', 'a{color:#7fd4ff}'),
-            ('h2{color:var(--blue);', 'h2{color:#90caf9;'),
-            ('background:#062a63f2', 'background:#041a3df2'),
-            ('content="#0b3d91">', 'content="#041a3d">'),
-          ]
-          waves = '/*waves*/body{position:relative;background:linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 15% -5%,rgba(79,195,247,.45),transparent 60%),radial-gradient(80% 40% at 90% 18%,rgba(21,101,192,.50),transparent 62%),radial-gradient(90% 45% at 10% 55%,rgba(11,61,145,.55),transparent 65%),radial-gradient(100% 50% at 95% 88%,rgba(41,182,246,.28),transparent 60%),linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}header{background:radial-gradient(120% 90% at 50% -20%,rgba(79,195,247,.55),transparent 55%),radial-gradient(90% 70% at 85% 110%,rgba(21,101,192,.60),transparent 60%),radial-gradient(70% 60% at 8% 100%,rgba(41,182,246,.35),transparent 60%),linear-gradient(180deg,#1565c0,#0b3d91 55%,#062a63)}footer{background:linear-gradient(180deg,rgba(4,26,61,.55),#020d21)}main .card,main .division,main ol.goals li,main>a:not(.btn),main section>a:not(.btn),main .grid>a,main .cards>a{background:rgba(10,42,82,.78)!important;border:1px solid #1e4f8a!important;color:#eaf4ff!important}main .card b,main .grid>a b,main .cards>a b{color:#90caf9!important}main .card span,main .grid>a span,main .cards>a span,main>a span{color:#c7e3ff!important}.note{background:rgba(51,42,8,.85)!important;color:#ffe9a8!important}input,textarea{background:rgba(7,31,66,.85)!important;color:#fff!important;border-color:#1e4f8a!important}'
-          for f in glob.glob('*.html') + glob.glob('*.md') + glob.glob('*.js') + glob.glob('*.css') + ['manifest.webmanifest']:
-              if f == 'sw.js':
-                  continue
+          waves = '/*waves*/body{position:relative;background:linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 15% -5%,rgba(79,195,247,.45),transparent 60%),radial-gradient(80% 40% at 90% 18%,rgba(21,101,192,.50),transparent 62%),radial-gradient(90% 45% at 10% 55%,rgba(11,61,145,.55),transparent 65%),radial-gradient(100% 50% at 95% 88%,rgba(41,182,246,.28),transparent 60%),linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}header{background:radial-gradient(120% 90% at 50% -20%,rgba(79,195,247,.55),transparent 55%),radial-gradient(90% 70% at 85% 110%,rgba(21,101,192,.60),transparent 60%),radial-gradient(70% 60% at 8% 100%,rgba(41,182,246,.35),transparent 60%),linear-gradient(180deg,#1565c0,#0b3d91 55%,#062a63)}footer{background:linear-gradient(180deg,rgba(4,26,61,.55),#020d21)}main .card,main .division,main ol.goals li,main>a:not(.btn),main section>a:not(.btn),main .grid>a,main .cards>a{background:rgba(10,42,82,.78)!important;border:1px solid #1e4f8a!important;color:#eaf4ff!important}main .card b,main .grid>a b,main .cards>a b,main>a b,main section>a b,main>a strong,main section>a strong{color:#eaf4ff!important}main .card span,main .grid>a span,main .cards>a span,main>a span,main section>a span{color:#c7e3ff!important}.note{background:rgba(51,42,8,.85)!important;color:#ffe9a8!important}input,textarea{background:rgba(7,31,66,.85)!important;color:#fff!important;border-color:#1e4f8a!important}'
+          for f in glob.glob('*.html') + ['manifest.webmanifest']:
               t = open(f, encoding='utf-8').read()
               t2 = pat.sub(lambda m: m.group(1) + ver, t)
-              t2 = re.sub(r'alt="شعار[^"]*"', 'alt="شعار مُواطِن في الإنسانية العالمية"', t2)
               t2 = re.sub(r'(header img\{[^}]*?padding:)\d+px', r'\g<1>3px', t2)
-              for a, b in dark:
-                  t2 = t2.replace(a, b)
               if f.endswith('.html'):
                   t2 = re.sub(r'/\*waves\*/.*?(?=</style>)', '', t2, flags=re.S)
                   t2 = t2.replace('</style>', waves + '</style>', 1)
-              if f == 'manifest.webmanifest':
-                  t2 = t2.replace('"background_color":"#ffffff"', '"background_color":"#041a3d"').replace('"background_color": "#ffffff"', '"background_color": "#041a3d"')
-                  t2 = t2.replace('"theme_color":"#0b3d91"', '"theme_color":"#041a3d"').replace('"theme_color": "#0b3d91"', '"theme_color": "#041a3d"')
               if t2 != t:
                   open(f, 'w', encoding='utf-8').write(t2)
           if os.path.exists('sw.js'):
               t = open('sw.js', encoding='utf-8').read()
-              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v9-20261229'", t)
+              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v10-20261229'", t)
               t = pat.sub(lambda m: m.group(1) + ver, t)
               open('sw.js', 'w', encoding='utf-8').write(t)
-          print('dark gradient waves, narrow logo ring and icons generated')
+          print('done')
           PY
       - name: Commit generated changes
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Darken page with elegant gradient waves and narrow logo ring' && git push; fi
+          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Dark gradient waves, narrow logo ring, readable cards' && git push; fi

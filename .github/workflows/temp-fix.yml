@@ -1,0 +1,47 @@
+name: Temp fix site
+on:
+  push:
+    paths: ['.github/workflows/temp-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Header exactly reference image
+        run: |
+          pip install -q pillow
+          python3 - << 'PY'
+          import re, glob
+          from PIL import Image
+          im = Image.open('1000078949_1_55kk.jpg').convert('RGB')
+          w, h = im.size
+          crop = im.crop((int(w*0.27), int(h*0.03), int(w*0.73), int(h*0.73)))
+          lum = crop.convert('L')
+          alpha = lum.point(lambda v: 0 if v < 110 else min(255, int((v - 110) * 2.2)))
+          out = Image.new('RGBA', crop.size, (255, 255, 255, 0))
+          out.putalpha(alpha)
+          bbox = alpha.getbbox()
+          if bbox:
+              pad = 10
+              bbox = (max(0, bbox[0]-pad), max(0, bbox[1]-pad), min(crop.width, bbox[2]+pad), min(crop.height, bbox[3]+pad))
+              out = out.crop(bbox)
+          out.save('logo-line-white.png')
+          header = '<header class="gch-main-header" style="height:auto!important;min-height:0!important;overflow:visible!important;background:linear-gradient(180deg,#0b55c4 0%,#073a86 55%,#052c66 100%)!important"><div class="gch-bar" style="display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;height:auto!important;min-height:0!important;padding:26px 12px 22px;overflow:visible!important;background:transparent!important"><img src="logo-line-white.png" alt="" style="width:118px!important;height:118px!important;max-width:118px!important;object-fit:contain;display:block;margin:0 auto"><span class="gch-name" dir="rtl" style="display:block;font-size:36px;font-weight:700;line-height:1.35;color:#fff;text-align:center">مواطنة عالمية للإنسانية</span><span dir="ltr" style="display:block;font-size:14px;font-weight:600;letter-spacing:5px;line-height:1.5;color:#a9c8ee;text-align:center">GLOBAL CITIZEN OF HUMANITY</span></div></header>'
+          for path in glob.glob('**/*.html', recursive=True):
+              s = open(path, encoding='utf-8').read()
+              s2, n = re.subn(r'<header\b[^>]*>.*?</header>', header, s, flags=re.S)
+              if n:
+                  open(path, 'w', encoding='utf-8').write(s2)
+                  print(path, n)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/temp-fix.yml 1000078949_1_55kk.jpg
+          git add -A
+          git diff --cached --quiet || git commit -m "Header exactly reference image"
+          git push

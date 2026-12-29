@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate icons, main logo and dark theme
+      - name: Generate icons, main logo and dark wave theme
         run: |
           pip install --quiet pillow
           python3 <<'PY'
@@ -44,7 +44,7 @@ jobs:
           og.save('og-image.png')
           if src != 'gch-logo.jpg':
               os.replace(src, 'gch-logo.jpg')
-          ver = '?v=20261229-5'
+          ver = '?v=20261229-6'
           pat = re.compile(r'(logo\.svg|favicon(?:-32)?\.(?:svg|ico|png)|apple-touch-icon\.png|manifest\.webmanifest|icon-(?:192|512|maskable(?:-512)?)\.png|og-image\.png)(\?v=[^"\'\s)]*)?')
           dark = [
             ('--deep:#062a63', '--deep:#041a3d'),
@@ -54,19 +54,21 @@ jobs:
             ('background:radial-gradient(circle at 50% -10%,#1e88e5,var(--blue) 48%,var(--deep))', 'background:radial-gradient(circle at 50% -10%,#1565c0,#0b3d91 48%,#041a3d)'),
             ('a{color:var(--blue)}', 'a{color:#7fd4ff}'),
             ('h2{color:var(--blue);', 'h2{color:#90caf9;'),
-            ('.card{background:#fff;border:1px solid #d6e9ff;', '.card{background:#0a2a52;border:1px solid #1e4f8a;'),
+            ('.card{background:#fff;border:1px solid #d6e9ff;', '.card{background:rgba(10,42,82,.78);border:1px solid #1e4f8a;'),
             ('box-shadow:0 8px 24px rgba(6,42,99,.10)', 'box-shadow:0 8px 24px rgba(0,0,0,.35)'),
             ('.card b{color:var(--blue)}', '.card b{color:#90caf9}'),
-            ('.division{background:#fff;border:1px solid #d6e9ff;', '.division{background:#0a2a52;border:1px solid #1e4f8a;'),
+            ('.division{background:#fff;border:1px solid #d6e9ff;', '.division{background:rgba(10,42,82,.78);border:1px solid #1e4f8a;'),
             ('.division b{color:var(--deep);', '.division b{color:#d8efff;'),
-            ('ol.goals li{background:#fff;', 'ol.goals li{background:#0a2a52;'),
-            ('.note{background:#fff8e1;', '.note{background:#332a08;color:#ffe9a8;'),
-            ('input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #b9d6f7;', 'input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #1e4f8a;background:#071f42;color:#fff;'),
+            ('ol.goals li{background:#fff;', 'ol.goals li{background:rgba(10,42,82,.78);'),
+            ('.note{background:#fff8e1;', '.note{background:rgba(51,42,8,.85);color:#ffe9a8;'),
+            ('input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #b9d6f7;', 'input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #1e4f8a;background:rgba(7,31,66,.85);color:#fff;'),
             ('.avatar{width:54px;height:54px;border-radius:50%;background:var(--pale);color:var(--blue);', '.avatar{width:54px;height:54px;border-radius:50%;background:var(--pale);color:var(--sky);'),
             ('background:#062a63f2', 'background:#041a3df2'),
-            ('.stage{background:#062a63;', '.stage{background:#041a3d;'),
+            ('.stage{background:#062a63;', '.stage{background:rgba(4,26,61,.85);'),
             ('content="#0b3d91">', 'content="#041a3d">'),
+            ('background:#0a2a52;', 'background:rgba(10,42,82,.78);'),
           ]
+          waves = '/*waves*/body{position:relative;background:linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 15% -5%,rgba(79,195,247,.45),transparent 60%),radial-gradient(80% 40% at 90% 18%,rgba(21,101,192,.50),transparent 62%),radial-gradient(90% 45% at 10% 55%,rgba(11,61,145,.55),transparent 65%),radial-gradient(100% 50% at 95% 88%,rgba(41,182,246,.28),transparent 60%),linear-gradient(180deg,#0b3d91,#062a63 32%,#041a3d 68%,#020d21)}header{background:radial-gradient(120% 90% at 50% -20%,rgba(79,195,247,.55),transparent 55%),radial-gradient(90% 70% at 85% 110%,rgba(21,101,192,.60),transparent 60%),radial-gradient(70% 60% at 8% 100%,rgba(41,182,246,.35),transparent 60%),linear-gradient(180deg,#1565c0,#0b3d91 55%,#062a63)}footer{background:linear-gradient(180deg,rgba(4,26,61,.55),#020d21)}'
           for f in glob.glob('*.html') + glob.glob('*.md') + glob.glob('*.js') + glob.glob('*.css') + ['manifest.webmanifest']:
               if f == 'sw.js':
                   continue
@@ -76,6 +78,8 @@ jobs:
               t2 = re.sub(r'(header img\{[^}]*?padding:)\d+px', r'\g<1>3px', t2)
               for a, b in dark:
                   t2 = t2.replace(a, b)
+              if f.endswith('.html') and '/*waves*/' not in t2:
+                  t2 = t2.replace('</style>', waves + '</style>', 1)
               if f == 'manifest.webmanifest':
                   t2 = t2.replace('"background_color":"#ffffff"', '"background_color":"#041a3d"').replace('"background_color": "#ffffff"', '"background_color": "#041a3d"')
                   t2 = t2.replace('"theme_color":"#0b3d91"', '"theme_color":"#041a3d"').replace('"theme_color": "#0b3d91"', '"theme_color": "#041a3d"')
@@ -83,14 +87,14 @@ jobs:
                   open(f, 'w', encoding='utf-8').write(t2)
           if os.path.exists('sw.js'):
               t = open('sw.js', encoding='utf-8').read()
-              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v7-20261229'", t)
+              t = re.sub(r"const CACHE = '[^']+'", "const CACHE = 'gch-v8-20261229'", t)
               t = pat.sub(lambda m: m.group(1) + ver, t)
               open('sw.js', 'w', encoding='utf-8').write(t)
-          print('dark theme, narrow logo ring and icons generated')
+          print('dark gradient waves, narrow logo ring and icons generated')
           PY
       - name: Commit generated changes
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Darken page background and narrow white ring around logo' && git push; fi
+          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Darken page with elegant gradient waves and narrow logo ring' && git push; fi

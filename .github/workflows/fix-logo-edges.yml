@@ -1,0 +1,54 @@
+name: fix-logo-edges
+on:
+  push:
+    paths: ['.github/workflows/fix-logo-edges.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: clean logo edges and update header
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageFilter
+          import io
+          def clean(src, dst):
+              im = Image.open(src).convert('RGBA')
+              a = im.split()[3]
+              w, h = im.size
+              a = a.resize((w*3, h*3), Image.LANCZOS)
+              a = a.filter(ImageFilter.GaussianBlur(1.4))
+              a = a.point(lambda v: 0 if v < 45 else (255 if v > 175 else int((v-45)*255/130)))
+              out = Image.new('RGBA', a.size, (255,255,255,0))
+              out.putalpha(a)
+              out.save(dst, optimize=True)
+              print(dst, out.size)
+          clean('logo-line-white-v3.png', 'logo-line-white-v4.png')
+          try:
+              clean('logo-white.png', 'logo-white-clean.png')
+          except Exception as e:
+              print('splash skip', e)
+          s = io.open('index.html', encoding='utf-8').read()
+          s = s.replace('logo-line-white-v3.png', 'logo-line-white-v4.png')
+          s = s.replace('logo-white.png', 'logo-white-clean.png')
+          s = s.replace('width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 2px', 'width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 2px', 1)
+          s = s.replace('font-size:36px;line-height:1.15', 'font-size:26px;line-height:1.2', 1)
+          old = 'letter-spacing:0">مواطنة عالمية للإنسانية</div>'
+          line = '<div style="width:120px;height:2px;background:#ffffff;margin:7px auto 3px;border-radius:2px"></div>'
+          if old in s and line not in s:
+              s = s.replace(old, old + line, 1)
+          io.open('index.html', 'w', encoding='utf-8').write(s)
+          print('done')
+          PY
+      - name: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm .github/workflows/fix-logo-edges.yml
+          git add -A
+          git commit -m 'fix logo edges smaller name white line' || echo 'nothing to commit'
+          git push

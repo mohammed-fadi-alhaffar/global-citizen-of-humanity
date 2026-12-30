@@ -1,0 +1,54 @@
+name: Temp fix site
+on:
+  push:
+    paths: ['.github/workflows/temp-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: White line logo v2 Arabic only
+        run: |
+          pip install -q pillow
+          python3 - << 'PY'
+          import re, glob
+          from PIL import Image, ImageChops, ImageDraw
+          im = Image.open('gch-logo.jpg').convert('RGB')
+          r, g, b = im.split()
+          mn = ImageChops.darker(ImageChops.darker(r, g), b)
+          disc = mn.point(lambda v: 255 if v > 180 else 0)
+          bbox = disc.getbbox()
+          alpha = mn.point(lambda v: 255 if v < 165 else 0)
+          mask = Image.new('L', im.size, 0)
+          if bbox:
+              cx = (bbox[0] + bbox[2]) / 2
+              cy = (bbox[1] + bbox[3]) / 2
+              rad = min(bbox[2]-bbox[0], bbox[3]-bbox[1]) / 2 * 0.99
+              ImageDraw.Draw(mask).ellipse([cx-rad, cy-rad, cx+rad, cy+rad], fill=255)
+          alpha = ImageChops.multiply(alpha, mask)
+          out = Image.new('RGBA', im.size, (255, 255, 255, 0))
+          out.putalpha(alpha)
+          bb = alpha.getbbox()
+          if bb:
+              pad = 10
+              bb = (max(0, bb[0]-pad), max(0, bb[1]-pad), min(im.width, bb[2]+pad), min(im.height, bb[3]+pad))
+              out = out.crop(bb)
+          out.save('logo-line-white-v2.png')
+          for path in glob.glob('**/*.html', recursive=True):
+              s = open(path, encoding='utf-8').read()
+              s2 = s.replace('logo-line-white.png', 'logo-line-white-v2.png')
+              if s2 != s:
+                  open(path, 'w', encoding='utf-8').write(s2)
+                  print(path)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/temp-fix.yml logo-line-white.png
+          git add -A
+          git diff --cached --quiet || git commit -m "White line logo v2"
+          git push

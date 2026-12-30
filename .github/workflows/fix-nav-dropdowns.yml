@@ -1,0 +1,50 @@
+name: fix-nav-dropdowns
+on:
+  push:
+    paths: [".github/workflows/fix-nav-dropdowns.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix splash button, remove top nav, restore dropdowns
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("index.html")
+          t = p.read_text(encoding="utf-8")
+          patch = r'''<!--gch-nav-fix--><style id="gch-nav-fix-style">
+          #splash{overflow-y:auto!important;justify-content:flex-start!important;padding:14px 20px calc(22px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+          #splash .s-logo{width:min(40vw,165px)!important;height:auto!important;flex:none}
+          #splash h1{margin:10px 0 2px!important}
+          #splash .s-tag{margin:8px auto 12px!important}
+          #splash select{max-width:100%!important;box-sizing:border-box}
+          #enterSite{flex:none!important;margin:14px auto 10px!important;max-width:100%!important;box-sizing:border-box;white-space:normal!important;height:auto!important;min-height:52px}
+          .gch-bar{display:none!important}
+          #gch-dropdowns{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;background:#0b3d91;position:relative;z-index:60;box-sizing:border-box}
+          #gch-dropdowns details{position:relative}
+          #gch-dropdowns summary{list-style:none;cursor:pointer;background:#fff;color:#0b3d91;font-weight:800;padding:9px 16px;border-radius:999px;white-space:nowrap}
+          #gch-dropdowns summary::-webkit-details-marker{display:none}
+          #gch-dropdowns .menu{position:absolute;top:calc(100% + 6px);inset-inline-start:0;background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:215px;padding:6px;z-index:70}
+          #gch-dropdowns details.end .menu{inset-inline-start:auto;inset-inline-end:0}
+          #gch-dropdowns .menu a{display:block;padding:10px 12px;color:#0b3d91;text-decoration:none;font-weight:700;border-radius:8px}
+          #gch-dropdowns .menu a:hover{background:#eef3ff}
+          </style><script id="gch-nav-fix-script">(function(){function go(){if(document.getElementById('gch-dropdowns'))return;var nav=document.querySelector('.gch-bar')||document.querySelector('.gch-main-header nav')||document.querySelector('header nav');document.querySelectorAll('details').forEach(function(d){var s=d.querySelector('summary');if(s&&/أقسام المنظمة|خدمات الموقع/.test(s.textContent))d.remove();});var bar=document.createElement('div');bar.id='gch-dropdowns';bar.dir='rtl';bar.innerHTML='<details><summary>أقسام المنظمة ▾</summary><div class="menu"><a href="index.html">🏠 الرئيسية</a><a href="#about">من نحن؟</a><a href="#goals">🎯 أهدافنا</a><a href="laws.html">⚖️ قوانين الإنسان</a><a href="#honor">🏆 لوحة الشرف</a></div></details><details class="end"><summary>خدمات الموقع ▾</summary><div class="menu"><a href="membership.html">🪪 العضوية</a><a href="members.html">👥 صفحات الأعضاء</a><a href="publish.html">✍️ انشر مقالًا</a><a href="live.html">🔴 البث المباشر</a></div></details>';if(nav&&nav.parentNode){nav.replaceWith(bar);}else{var h=document.querySelector('.gch-main-header')||document.querySelector('header');if(h)h.appendChild(bar);else document.body.insertBefore(bar,document.body.firstChild);}bar.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)bar.querySelectorAll('details').forEach(function(o){if(o!==d)o.open=false;});});});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script><!--/gch-nav-fix-->'''
+          if "<!--gch-nav-fix-->" in t:
+              t = re.sub(r"<!--gch-nav-fix-->.*?<!--/gch-nav-fix-->", lambda m: patch, t, flags=re.S)
+          else:
+              i = t.rfind("</body>")
+              t = t[:i] + patch + t[i:] if i >= 0 else t + patch
+          p.write_text(t, encoding="utf-8")
+          print("patched", "gch-nav-fix" in p.read_text(encoding="utf-8"))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Fix splash button cut, remove top nav, restore two dropdowns"
+          git push

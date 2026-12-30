@@ -93,3 +93,14 @@ footer{background:var(--deep);color:#d8efff;text-align:center;padding:28px 16px}
 <style id="it-splash-overflow-like-en">html[lang="it"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important}</style>
 
 <script id="it-disable-pull-script-like-ar">(function(){var y=0;document.addEventListener('touchstart',function(e){y=e.touches[0].clientY},{passive:true});document.addEventListener('touchmove',function(e){if(document.documentElement.lang!=='it')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!=='none'&&e.touches[0].clientY>y&&window.scrollY<=0)e.preventDefault()},{passive:false})})();</script>
+<style id="ru-home-white-line-fix">html[lang="ru"] body{padding-top:calc(24dvh + 12px)!important}html[lang="ru"] .site-header{height:24dvh!important;overflow:hidden!important;background:#cfe0ef!important}</style>
+
+<style id="ru-splash-button-raise">html[lang="ru"] #enterSite{margin-top:-24px!important}</style>
+
+<style id="ru-splash-whole-raise">html[lang="ru"] #splash>*{transform:translateY(-40px)!important}</style>
+
+<style id="ru-disable-pull-like-ar">html[lang="ru"],html[lang="ru"] body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}html[lang="ru"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}</style>
+
+<style id="ru-splash-overflow-like-en">html[lang="ru"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important}</style>
+
+<script id="ru-disable-pull-script-like-ar">(function(){var y=0;document.addEventListener('touchstart',function(e){if(document.documentElement.lang!='ru')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!='none')y=e.touches[0].clientY;},{passive:true});document.addEventListener('touchmove',function(e){if(document.documentElement.lang!='ru')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!='none'&&e.touches[0].clientY>y)e.preventDefault();},{passive:false});})();</script>

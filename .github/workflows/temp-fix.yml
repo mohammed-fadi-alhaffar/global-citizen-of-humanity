@@ -1,0 +1,56 @@
+name: Temp fix fixed header logo
+on:
+  push:
+    paths: ['.github/workflows/temp-fix.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix fixed header white line logo no white circle
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          logo_css = '.gch-logo{width:64px;height:64px;max-height:64px;border-radius:0!important;object-fit:contain!important;border:0!important;box-shadow:none!important;background:transparent!important}'
+          img_css = '.gch-main-header img{border:0!important;border-radius:0!important;background:transparent!important;object-fit:contain!important;box-shadow:none!important}'
+          def fix(s):
+              s = re.sub(r'(<img[^>]*class="gch-logo"[^>]*src=")logo\.svg(")', r'\1assets/logo-line-white.png\2', s)
+              s = re.sub(r'(<img[^>]*src=")logo\.svg("[^>]*class="gch-logo")', r'\1assets/logo-line-white.png\2', s)
+              s = re.sub(r'\.gch-logo\s*\{[^}]*\}', logo_css, s)
+              s = re.sub(r'\.gch-main-header img\s*\{[^}]*\}', img_css, s)
+              return s
+          for name in ['index.html','live.html','members.html','join.html','.github/workflows/update-icons.yml']:
+              p = pathlib.Path(name)
+              if not p.exists():
+                  print(name, 'missing'); continue
+              s = p.read_text(encoding='utf-8')
+              old = s
+              s = fix(s)
+              if name == 'index.html':
+                  print('index gch-main-header count', s.count('gch-main-header'))
+                  if 'class="gch-main-header"' not in s:
+                      header = '''<header class="gch-main-header" dir="rtl"><style>.gch-main-header{position:fixed!important;top:0;left:0;right:0;z-index:9999;background:linear-gradient(180deg,#062a63,#0b4f9e);color:#fff;text-align:center;padding:6px 10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.gch-main-header .gch-logo{width:58px;height:58px;border-radius:0!important;border:0!important;background:transparent!important;object-fit:contain!important;box-shadow:none!important;display:block;margin:0 auto}.gch-main-header .gch-title{font-weight:800;font-size:17px;line-height:1.2}.gch-main-header nav{display:flex;gap:14px;justify-content:center;font-size:13px;margin-top:2px}.gch-main-header nav a{color:#fff;text-decoration:none}body{padding-top:118px}</style><img class="gch-logo" src="assets/logo-line-white.png" alt="Global Citizen of Humanity"><div class="gch-title">مواطنة عالمية للإنسانية</div><nav><a href="index.html">الرئيسية</a><a href="live.html">البث المباشر</a><a href="members.html">الأعضاء</a><a href="join.html">انضم إلينا</a></nav></header>'''
+                      s2, n = re.subn(r'(<body[^>]*>)', r'\1' + header, s, count=1)
+                      print('inserted fixed header', n)
+                      s = s2
+              if s != old:
+                  p.write_text(s, encoding='utf-8')
+                  print(name, 'updated')
+          sw = pathlib.Path('sw.js')
+          if sw.exists():
+              s = sw.read_text(encoding='utf-8')
+              s2 = re.sub(r'gch-v\d+', 'gch-v99', s)
+              s2 = re.sub(r'202612\d\d', '20261230', s2)
+              if s2 != s:
+                  sw.write_text(s2, encoding='utf-8')
+                  print('sw cache bumped')
+          pathlib.Path('.github/workflows/temp-fix.yml').unlink(missing_ok=True)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Fix fixed header white line logo no white circle" && git push)

@@ -104,3 +104,14 @@ footer{background:var(--deep);color:#d8efff;text-align:center;padding:28px 16px}
 <style id="ru-splash-overflow-like-en">html[lang="ru"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important}</style>
 
 <script id="ru-disable-pull-script-like-ar">(function(){var y=0;document.addEventListener('touchstart',function(e){if(document.documentElement.lang!='ru')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!='none')y=e.touches[0].clientY;},{passive:true});document.addEventListener('touchmove',function(e){if(document.documentElement.lang!='ru')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!='none'&&e.touches[0].clientY>y)e.preventDefault();},{passive:false});})();</script>
+<style id="he-home-white-line-fix">html[lang="he"] body{padding-top:calc(24dvh + 12px)!important}html[lang="he"] .site-header{height:24dvh!important;overflow:hidden!important;background:#cfe0ef!important}</style>
+
+<style id="he-splash-button-raise">html[lang="he"] #enterSite{margin-top:-24px!important}</style>
+
+<style id="he-splash-whole-raise">html[lang="he"] #splash>*{transform:translateY(-40px)!important}</style>
+
+<style id="he-disable-pull-like-ar">html[lang="he"],html[lang="he"] body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}html[lang="he"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}</style>
+
+<style id="he-splash-overflow-like-en">html[lang="he"] #splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important}</style>
+
+<script id="he-disable-pull-script-like-ar">(function(){var y=0;document.addEventListener('touchstart',function(e){if(document.documentElement.lang!=='he')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!=='none')y=e.touches[0].clientY;},{passive:true});document.addEventListener('touchmove',function(e){if(document.documentElement.lang!=='he')return;var s=document.getElementById('splash');if(s&&getComputedStyle(s).display!=='none'&&e.touches[0].clientY>y)e.preventDefault();},{passive:false});})();</script>

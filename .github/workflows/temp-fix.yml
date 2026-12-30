@@ -21,7 +21,7 @@ jobs:
               s = re.sub(r'\.gch-logo\s*\{[^}]*\}', logo_css, s)
               s = re.sub(r'\.gch-main-header img\s*\{[^}]*\}', img_css, s)
               return s
-          for name in ['index.html','live.html','members.html','join.html','.github/workflows/update-icons.yml']:
+          for name in ['index.html','live.html','members.html','join.html']:
               p = pathlib.Path(name)
               if not p.exists():
                   print(name, 'missing'); continue

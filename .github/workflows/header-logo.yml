@@ -1,0 +1,54 @@
+name: White transparent header logo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/header-logo.yml'
+      - '1000079054_0_dd3i.jpg'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Make white-only transparent logo and put it alone in header
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          import re
+          src = Image.open('1000079054_0_dd3i.jpg').convert('RGB')
+          out = Image.new('RGBA', src.size, (255,255,255,0))
+          px = src.load(); op = out.load()
+          for y in range(src.height):
+              for x in range(src.width):
+                  r,g,b = px[x,y]
+                  m = min(r,g,b)
+                  a = int(max(0, min(255, (m-70)*255/(210-70))))
+                  if a < 12: a = 0
+                  op[x,y] = (255,255,255,a)
+          bbox = out.getchannel('A').getbbox()
+          if bbox:
+              pad = 16
+              bbox = (max(0,bbox[0]-pad), max(0,bbox[1]-pad), min(out.width,bbox[2]+pad), min(out.height,bbox[3]+pad))
+              out = out.crop(bbox)
+          out.save('logo-header-white-transparent.png', optimize=True)
+          html = open('index.html', encoding='utf-8').read()
+          header = '<header class="gch-main-header" style="display:flex;align-items:center;justify-content:center;padding:14px 20px;background:transparent;"><img src="logo-header-white-transparent.png" alt="مواطنة عالمية للإنسانية" style="display:block;height:96px;width:auto;max-width:80vw;object-fit:contain;background:transparent;"></header>'
+          html2, n = re.subn(r'<header class="gch-main-header"[^>]*>.*?</header>', header, html, count=1, flags=re.S)
+          if n == 0:
+              raise SystemExit('header not found')
+          open('index.html','w',encoding='utf-8').write(html2)
+          print(out.size)
+          PY
+      - name: Commit result
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add logo-header-white-transparent.png index.html
+          git diff --cached --quiet || git commit -m 'Add white transparent logo alone in header'
+          git push

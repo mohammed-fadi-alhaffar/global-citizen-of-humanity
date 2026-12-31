@@ -437,3 +437,21 @@ new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree
 setInterval(sync,400);
 })();
 </script>
+
+<style id="splash-all-languages-fix7">#gchTpl .gt-flagwrap svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.4))}</style>
+<script id="splash-all-languages-fix7-js">
+(function(){
+var p=null;try{p=new URLSearchParams(location.search).get('lang');}catch(e){}
+if(p!=='uk')return;
+try{localStorage.setItem('gch-lang','uk');localStorage.setItem('lang','uk');localStorage.setItem('gchLang','uk');}catch(e){}
+var splash=document.getElementById('splash');if(!splash)return;
+var done=false;
+function sync(){
+ if(done)return;
+ var sel=splash.querySelector('#homeLangBtns select');
+ if(sel&&sel.value!=='uk'){sel.value='uk';sel.dispatchEvent(new Event('change',{bubbles:true}));done=true;}
+ else if(sel){done=true;}
+}
+sync();setInterval(sync,400);
+})();
+</script>

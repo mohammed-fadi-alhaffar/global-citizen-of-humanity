@@ -419,3 +419,21 @@ setInterval(sync,400);
 </script>
 
 <style id="splash-all-languages-fix5b">#splash:not(.gch-tpl-on) .uk-lang-face{display:flex!important}</style>
+
+<script id="splash-all-languages-fix6-js">
+(function(){
+var splash=document.getElementById('splash');if(!splash)return;
+var last='';
+function sync(){
+ var tpl=document.getElementById('gchTpl');if(!tpl)return;
+ var sel=tpl.querySelector('.gt-select');if(!sel)return;
+ var v=sel.value;
+ try{localStorage.setItem('gch-lang',v);localStorage.setItem('lang',v);localStorage.setItem('gchLang',v);}catch(e){}
+ splash.querySelectorAll('select').forEach(function(s){if(s!==sel&&s.querySelector('option[value="'+v+'"]')&&s.value!==v){s.value=v;if(last!==v)s.dispatchEvent(new Event('change',{bubbles:true}));}});
+ last=v;
+}
+sync();
+new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
+setInterval(sync,400);
+})();
+</script>

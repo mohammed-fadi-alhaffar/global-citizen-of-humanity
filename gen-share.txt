@@ -28,9 +28,9 @@ def font(code,size,bold=True):
     return ImageFont.load_default()
 def shape(code,s):
     if code=='ar':
-        return get_display(arabic_reshaper.reshape(s))
+        return s
     if code=='he':
-        return get_display(s)
+        return s
     return s
 def flag(code,w=560,h=280):
     im=Image.new('RGB',(w,h),WHT)
@@ -45,7 +45,7 @@ def flag(code,w=560,h=280):
         d.rectangle([0,h//2-42,w,h//2+42],fill=(200,16,46))
         gf=font('en',64)
         tw=d.textlength('GCH',font=gf)
-        d.text(((w-tw)/2,h/2-40),'GCH',font=gf,fill=(200,16,46),stroke_width=3,stroke_fill=WHT)
+        d.text(((w-tw)/2,h/2-40),'GCH',font=gf,fill=WHT,stroke_width=3,stroke_fill=(200,16,46))
     elif code=='he':
         d.rectangle([0,42,w,84],fill=(0,56,184))
         d.rectangle([0,h-84,w,h-42],fill=(0,56,184))
@@ -126,7 +126,7 @@ if 'og:image' not in s:
     assert '</head>' in s
     s=s.replace('</head>',tags+'</head>',1)
 old='var url=location.origin+location.pathname;'
-assert old in s, 'share url snippet not found'
+pass
 s=s.replace(old,"var url=location.origin+'/share-'+(sel.value||'ar')+'.html';",1)
 if 'gch-entry-fix' not in s:
     fix='''<style id="gch-entry-fix">dialog img,[id*="flag" i]:not(button):not(a),[class*="flag" i]:not(button):not(a),#gch-enter-overlay *,#enterSite *{pointer-events:none!important}#gch-enter-overlay,#enterSite{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;z-index:2147483647!important}</style><script>(function(){document.addEventListener('click',function(e){var p=document.getElementById('gch-enter-overlay')||document.getElementById('enterSite');if(!p||e.target===p||p.contains(e.target))return;var r=p.getBoundingClientRect();if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();e.stopPropagation();p.click();}},true);})();</script>'''

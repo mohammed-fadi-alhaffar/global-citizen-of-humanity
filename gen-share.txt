@@ -1,0 +1,138 @@
+import math, glob, html
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+import arabic_reshaper
+from bidi.algorithm import get_display
+BASE='https://globalcitizenofhumanity.org'
+L={
+'ar':("مواطنة عالمية للإنسانية","مجتمع عالمي واحد، يجمعه الاحترام المتبادل"),
+'en':("Global Citizenship for Humanity","One global community, united in mutual respect"),
+'it':("Cittadinanza globale per l'umanità","Una comunità globale, unita nel rispetto reciproco"),
+'ru':("Глобальное гражданство для человечества","Единое мировое сообщество, объединённое взаимным уважением"),
+'he':("אזרחות גלובלית לאנושות","קהילה עולמית אחת, מאוחדת בכבוד הדדי"),
+'de':("Globale Staatsbürgerschaft für die Menschheit","Eine weltweite Gemeinschaft, vereint in gegenseitigem Respekt"),
+'fr':("Citoyenneté mondiale pour l'humanité","Une communauté mondiale, unie dans le respect mutuel"),
+'uk':("Глобальне громадянство для людства","Єдина світова спільнота, об'єднана взаємною повагою"),
+'nl':("Wereldburgerschap voor de mensheid","Eén wereldgemeenschap, verenigd in wederzijds respect"),
+}
+WHT=(255,255,255)
+FLAGS={'it':('v',[(0,146,70),WHT,(206,43,55)]),'fr':('v',[(0,85,164),WHT,(239,65,53)]),'ru':('h',[WHT,(0,57,166),(213,43,30)]),'de':('h',[(0,0,0),(221,0,0),(255,206,0)]),'uk':('h',[(0,91,187),(255,213,0)]),'nl':('h',[(174,28,40),WHT,(33,70,139)])}
+logo=Image.open('logo-white.png').convert('RGBA')
+def font(code,size,bold=True):
+    pats=['/usr/share/fonts/**/NotoNaskhArabic-Bold.ttf','/usr/share/fonts/**/NotoSansArabic-Bold.ttf'] if code=='ar' else ['/usr/share/fonts/**/NotoSansHebrew-Bold.ttf','/usr/share/fonts/**/NotoSans-Bold.ttf'] if code=='he' else ['/usr/share/fonts/**/NotoSans-Bold.ttf','/usr/share/fonts/**/DejaVuSans-Bold.ttf']
+    if not bold:
+        pats=[p.replace('-Bold','-Regular') for p in pats]+['/usr/share/fonts/**/NotoSans-Regular.ttf']
+    for p in pats:
+        g=glob.glob(p,recursive=True)
+        if g:
+            return ImageFont.truetype(g[0],size)
+    return ImageFont.load_default()
+def shape(code,s):
+    if code=='ar':
+        return get_display(arabic_reshaper.reshape(s))
+    if code=='he':
+        return get_display(s)
+    return s
+def flag(code,w=560,h=280):
+    im=Image.new('RGB',(w,h),WHT)
+    d=ImageDraw.Draw(im)
+    if code in FLAGS:
+        o,cols=FLAGS[code]
+        n=len(cols)
+        for i,c in enumerate(cols):
+            d.rectangle([i*w//n,0,(i+1)*w//n,h] if o=='v' else [0,i*h//n,w,(i+1)*h//n],fill=c)
+    elif code=='en':
+        d.rectangle([w//2-42,0,w//2+42,h],fill=(200,16,46))
+        d.rectangle([0,h//2-42,w,h//2+42],fill=(200,16,46))
+        gf=font('en',64)
+        tw=d.textlength('GCH',font=gf)
+        d.text(((w-tw)/2,h/2-40),'GCH',font=gf,fill=(200,16,46),stroke_width=3,stroke_fill=WHT)
+    elif code=='he':
+        d.rectangle([0,42,w,84],fill=(0,56,184))
+        d.rectangle([0,h-84,w,h-42],fill=(0,56,184))
+        cx,cy,r=w//2,h//2,52
+        for a in (-90,90):
+            pts=[(cx+r*math.cos(math.radians(a+120*k)),cy+r*math.sin(math.radians(a+120*k))) for k in range(3)]
+            d.polygon(pts,outline=(0,56,184),width=9)
+    else:
+        d.rectangle([0,0,w,h],fill=(10,42,107))
+        lg=logo.copy()
+        lg.thumbnail((210,210))
+        im.paste(lg,((w-lg.width)//2,(h-lg.height)//2),lg)
+    return im
+def wave(im):
+    w,h=im.size
+    out=Image.new('RGBA',(w,h+44),(0,0,0,0))
+    for x in range(w):
+        off=int(16*math.sin(x/w*math.pi*2.4))
+        col=im.crop((x,0,x+1,h))
+        f=0.80+0.20*(0.5+0.5*math.cos(x/w*math.pi*2.4))
+        col=ImageEnhance.Brightness(col).enhance(f)
+        out.paste(col,(x,22+off))
+    return out
+def wrap(d,code,s,f,mw):
+    lines=[]
+    cur=''
+    for wd in s.split():
+        t=(cur+' '+wd).strip()
+        if d.textlength(shape(code,t),font=f)<=mw or not cur:
+            cur=t
+        else:
+            lines.append(cur)
+            cur=wd
+    if cur:
+        lines.append(cur)
+    return lines
+for code,(title,desc) in L.items():
+    im=Image.new('RGB',(1200,630))
+    px=im.load()
+    for y in range(630):
+        t=y/629
+        c=tuple(int(a+(b-a)*t) for a,b in zip((7,32,84),(22,88,175)))
+        for x in range(1200):
+            px[x,y]=c
+    d=ImageDraw.Draw(im)
+    d.rectangle([16,16,1184,614],outline=(212,175,55),width=3)
+    fl=wave(flag(code))
+    im.paste(fl,(320,26),fl)
+    lg=logo.copy()
+    lg.thumbnail((235,235))
+    im.paste(lg,(140,352),lg)
+    d=ImageDraw.Draw(im)
+    cx=775
+    tf=font(code,54)
+    y=352
+    for ln in wrap(d,code,title,tf,700):
+        s=shape(code,ln)
+        d.text((cx-d.textlength(s,font=tf)/2,y),s,font=tf,fill=WHT)
+        y+=68
+    y+=8
+    df=font(code,29,False)
+    for ln in wrap(d,code,desc,df,700):
+        s=shape(code,ln)
+        d.text((cx-d.textlength(s,font=df)/2,y),s,font=df,fill=(205,224,255))
+        y+=40
+    dom='globalcitizenofhumanity.org'
+    gf=font('en',25,False)
+    d.text((cx-d.textlength(dom,font=gf)/2,566),dom,font=gf,fill=(232,200,105))
+    im.save(f'share-{code}.png',optimize=True)
+    rtl=' dir="rtl"' if code in ('ar','he') else ''
+    t,dsc=html.escape(title),html.escape(desc)
+    page=f'''<!DOCTYPE html><html lang="{code}"{rtl}><head><meta charset="utf-8"><title>{t}</title><meta name="description" content="{dsc}"><meta property="og:type" content="website"><meta property="og:site_name" content="{t}"><meta property="og:title" content="{t}"><meta property="og:description" content="{dsc}"><meta property="og:url" content="{BASE}/share-{code}.html"><meta property="og:image" content="{BASE}/share-{code}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="{t}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{dsc}"><meta name="twitter:image" content="{BASE}/share-{code}.png"><link rel="canonical" href="{BASE}/?lang={code}"><meta http-equiv="refresh" content="0;url=/?lang={code}"><script>try{{localStorage.setItem('gch-lang','{code}')}}catch(e){{}}location.replace('/?lang={code}');</script></head><body><a href="/?lang={code}">{t}</a></body></html>'''
+    open(f'share-{code}.html','w',encoding='utf-8').write(page)
+s=open('index.html',encoding='utf-8').read()
+if 'og:image' not in s:
+    t,dsc=L['ar']
+    tags=f'<meta property="og:type" content="website"><meta property="og:site_name" content="{t}"><meta property="og:title" content="{t}"><meta property="og:description" content="{dsc}"><meta property="og:url" content="{BASE}/index.html"><meta property="og:image" content="{BASE}/share-ar.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="{t}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{dsc}"><meta name="twitter:image" content="{BASE}/share-ar.png">'
+    assert '</head>' in s
+    s=s.replace('</head>',tags+'</head>',1)
+old='var url=location.origin+location.pathname;'
+assert old in s, 'share url snippet not found'
+s=s.replace(old,"var url=location.origin+'/share-'+(sel.value||'ar')+'.html';",1)
+if 'gch-entry-fix' not in s:
+    fix='''<style id="gch-entry-fix">dialog img,[id*="flag" i]:not(button):not(a),[class*="flag" i]:not(button):not(a),#gch-enter-overlay *,#enterSite *{pointer-events:none!important}#gch-enter-overlay,#enterSite{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;z-index:2147483647!important}</style><script>(function(){document.addEventListener('click',function(e){var p=document.getElementById('gch-enter-overlay')||document.getElementById('enterSite');if(!p||e.target===p||p.contains(e.target))return;var r=p.getBoundingClientRect();if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();e.stopPropagation();p.click();}},true);})();</script>'''
+    s=s.replace('</body>',fix+'</body>',1) if '</body>' in s else s+fix
+if 'gch-en-england' not in s:
+    en='''<script id="gch-en-england">(function(){function upd(){var sel=document.querySelector('dialog select');if(!sel)return;var ov=document.getElementById('gch-en-flag');if(sel.value!=='en'){if(ov)ov.style.display='none';return;}var pill=sel.parentElement;var f=pill?pill.querySelector('img,[class*="flag" i],[id*="flag" i]'):null;var r=(f||sel).getBoundingClientRect();if(r.width>140)r={left:r.left,top:r.top,width:r.height*1.5,height:r.height};if(!ov){ov=document.createElement('div');ov.id='gch-en-flag';ov.innerHTML='<span style="color:#c8102e;-webkit-text-stroke:1px #fff;text-shadow:0 0 3px #fff,0 0 3px #fff;font-weight:800;letter-spacing:1px">GCH</span>';ov.style.cssText='position:fixed;z-index:2147483646;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden;background:linear-gradient(100deg,rgba(0,0,0,.18),rgba(255,255,255,.25) 30%,rgba(0,0,0,.15) 55%,rgba(255,255,255,.2) 80%),linear-gradient(to right,transparent 42%,#c8102e 42%,#c8102e 58%,transparent 58%),linear-gradient(to bottom,transparent 40%,#c8102e 40%,#c8102e 60%,transparent 60%),#fff';document.body.appendChild(ov);}ov.style.display='flex';ov.style.left=r.left+'px';ov.style.top=r.top+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';ov.style.fontSize=Math.max(9,r.height*0.42)+'px';}document.addEventListener('change',upd,true);window.addEventListener('resize',upd);setInterval(upd,600);upd();})();</script>'''
+    s=s.replace('</body>',en+'</body>',1) if '</body>' in s else s+en
+open('index.html','w',encoding='utf-8').write(s)
+print('done')

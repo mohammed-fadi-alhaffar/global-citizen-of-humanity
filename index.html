@@ -336,3 +336,28 @@ var splash=document.getElementById('splash');
 if(splash)new MutationObserver(function(){adj();}).observe(splash,{childList:true});
 })();
 </script>
+
+<script id="splash-all-languages-fix2-js">
+(function(){
+var splash=document.getElementById('splash');if(!splash)return;
+var savedH1=null;
+function sync(){
+ var tpl=document.getElementById('gchTpl');
+ var h=splash.querySelector('h1');
+ var ids=['enterSite','homeLangBtns','shareSite'];
+ if(tpl){
+  if(h&&h.textContent.indexOf('Всесвітнє')>=0){savedH1=h.innerHTML;h.textContent='';}
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)el.style.setProperty('display','none','important');});
+  var pill=tpl.querySelector('.gt-pill');if(pill)pill.style.setProperty('background','#ffffff','important');
+  var word=tpl.querySelector('.gt-word');if(word){word.style.setProperty('color','#0a2a6b','important');word.style.setProperty('font-size','6vw','important');}
+  var clip=tpl.querySelector('.gt-clip');if(clip){clip.style.setProperty('opacity','1','important');clip.style.setProperty('visibility','visible','important');clip.style.setProperty('font-size','8vw','important');}
+ }else{
+  if(h&&savedH1&&!h.textContent){h.innerHTML=savedH1;}
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)el.style.removeProperty('display');});
+ }
+}
+sync();
+new MutationObserver(function(){sync();}).observe(splash,{childList:true});
+setInterval(sync,500);
+})();
+</script>

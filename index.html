@@ -288,7 +288,7 @@ function build(lang){
  +'<button type="button" class="gt-enter"><div class="gt-entry">'+d.e+'</div><div class="gt-enterflag">'+flag('org',34)+'</div></button>';
  splash.appendChild(div);
  splash.classList.add('gch-tpl-on');
- div.querySelector('.gt-enter').addEventListener('click',function(){splash.classList.add('hide');splash.style.setProperty('display','none','important');splash.style.setProperty('pointer-events','none','important');});
+ div.querySelector('.gt-enter').addEventListener('click',function(){try{sessionStorage.setItem('gchEntered','1')}catch(e){}var back=document.getElementById('splashBack');if(back)back.remove();document.documentElement.style.overflow='';document.body.style.overflow='';document.body.style.position='';document.body.style.width='';splash.classList.add('hide');splash.style.setProperty('display','none','important');splash.style.setProperty('pointer-events','none','important');window.scrollTo(0,0);});
  div.querySelector('.gt-clip').addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}});
  div.querySelector('.gt-select').addEventListener('change',function(){
   var v=this.value;

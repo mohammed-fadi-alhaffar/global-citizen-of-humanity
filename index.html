@@ -370,3 +370,27 @@ setInterval(sync,500);
 #gchTpl .gt-logo{position:absolute!important;left:30vw!important;top:29.5vw!important;width:40vw!important}
 #gchTpl .gt-enter{position:absolute!important;left:10vw!important;top:170vw!important;width:80vw!important;height:20vw!important;background:#ffffff!important;border-radius:10vw!important}
 </style>
+
+<script id="splash-all-languages-fix4-js">
+(function(){
+var splash=document.getElementById('splash');if(!splash)return;
+var removed=[];
+function sync(){
+ var tpl=document.getElementById('gchTpl');
+ if(tpl){
+  tpl.querySelectorAll('.gt-line').forEach(function(el){if(el.textContent==='للانسانية')el.textContent='للإنسانية';});
+  ['enterSite','homeLangBtns','shareSite'].forEach(function(id){
+   var el=document.getElementById(id);
+   if(el&&el.parentNode){removed.push({el:el,parent:el.parentNode,next:el.nextSibling});el.remove();}
+  });
+  var h=splash.querySelector('h1');
+  if(h&&h.parentNode){removed.push({el:h,parent:h.parentNode,next:h.nextSibling});h.remove();}
+ }else if(removed.length){
+  removed.forEach(function(r){if(r.next&&r.next.parentNode===r.parent)r.parent.insertBefore(r.el,r.next);else r.parent.appendChild(r.el);});
+  removed=[];
+ }
+}
+sync();
+new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
+})();
+</script>

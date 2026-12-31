@@ -355,7 +355,7 @@ function sync(){
 }
 sync();
 new MutationObserver(function(){sync();}).observe(splash,{childList:true});
-setInterval(sync,500);
+addEventListener('load',sync);
 })();
 </script>
 
@@ -411,7 +411,7 @@ function sync(){
 }
 sync();
 new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
-setInterval(sync,400);
+addEventListener('load',sync);
 })();
 </script>
 
@@ -431,7 +431,7 @@ function sync(){
 }
 sync();
 new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
-setInterval(sync,400);
+addEventListener('load',sync);
 })();
 </script>
 
@@ -449,7 +449,7 @@ function sync(){
  if(sel&&sel.value!=='uk'){sel.value='uk';sel.dispatchEvent(new Event('change',{bubbles:true}));done=true;}
  else if(sel){done=true;}
 }
-sync();setInterval(sync,400);
+sync();addEventListener('load',sync);
 })();
 </script>
 
@@ -689,7 +689,7 @@ var ad=dir==="rtl"?"normal":"reverse";
 document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.indexOf("✦")>-1){if(u.ticker&&e.textContent!==u.ticker)e.textContent=u.ticker;[e,e.parentElement].forEach(function(x){if(!x)return;if(x.style.direction!==dir)x.style.direction=dir;if(x.style.animationDirection!==ad)x.style.animationDirection=ad})}});}
 }catch(e){}applying=false}
 var t;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(run,90)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["lang","dir"]});
-setInterval(run,700);
+addEventListener('load',run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();setTimeout(run,400)};
 </script>
 <script id="gch-it-ui">gchI18nOff("it","ltr",{title:"Cittadinanza Globale dell'Umanità — Global Citizen of Humanity",dict:[],ui:{header:"Cittadinanza Globale dell'Umanità",menus:["Sezioni dell'organizzazione ▾","Servizi del sito ▾"],ticker:"Cittadinanza Globale dell'Umanità ✦ L'essere umano prima di ogni appartenenza ✦ Pace, libertà e dignità sono un diritto di ogni essere umano ✦ La Terra è la nostra casa ✦ ",headings:{honor:"🏆 Albo d'onore",about:"Chi siamo?",laws:"Leggi: come diventare umani?",goals:"I nostri dieci obiettivi",membership:"Adesione e iscrizione",members:"Pagine dei membri",live:"Trasmissione in diretta",my:"La mia pagina"}}});</script>
@@ -722,7 +722,7 @@ var ad=dir==="rtl"?"normal":"reverse";
 document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.indexOf("✦")>-1){if(u.ticker&&e.textContent!==u.ticker)e.textContent=u.ticker;[e,e.parentElement].forEach(function(x){if(!x)return;if(x.style.direction!==dir)x.style.direction=dir;if(x.style.animationDirection!==ad)x.style.animationDirection=ad})}});}
 }catch(e){}applying=false}
 var t;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(run,60)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["lang","dir"]});
-setInterval(run,250);
+addEventListener('load',run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()};
 </script>
 <script id="gch-he-v1">gchI18nOff("he","rtl",{title:"אזרחות עולמית של האנושות — Global Citizen of Humanity",
@@ -802,7 +802,7 @@ var ad=dir==="rtl"?"normal":"reverse";
 document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.indexOf("✦")>-1){if(u.ticker&&e.textContent!==u.ticker)e.textContent=u.ticker;[e,e.parentElement].forEach(function(x){if(!x)return;if(x.style.direction!==dir)x.style.direction=dir;if(x.style.animationDirection!==ad)x.style.animationDirection=ad})}});}
 }catch(e){}applying=false}
 var t;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(run,40)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["lang","dir"]});
-setInterval(run,120);
+addEventListener('load',run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()};
 </script>
 <script id="gch-it-v7">gchI18nOff("it","ltr",{title:"Cittadinanza Globale dell'Umanità — Global Citizen of Humanity",
@@ -849,7 +849,7 @@ var ad=dir==="rtl"?"normal":"reverse";
 document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.indexOf("✦")>-1){if(u.ticker&&e.textContent!==u.ticker)e.textContent=u.ticker;[e,e.parentElement].forEach(function(x){if(!x)return;if(x.style.direction!==dir)x.style.direction=dir;if(x.style.animationDirection!==ad)x.style.animationDirection=ad})}});}
 }catch(e){}applying=false}
 var t;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(run,40)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["lang","dir"]});
-setInterval(run,120);
+addEventListener('load',run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()};
 </script>
 <script id="gch-it-v9patch">gchI18n("it","ltr",{title:"Cittadinanza Globale dell'Umanità — Global Citizen of Humanity",dict:[["أهداف المنظمة منذ تأسيس فكرتها عام ٢٠١٦؛ وهذه صياغة مسودة للاعتماد.","Obiettivi dell'organizzazione sin dalla fondazione della sua idea nel 2016; questa è una bozza da approvare."]],ui:{header:"Cittadinanza Globale dell'Umanità",menus:["Sezioni dell'organizzazione ▾","Servizi del sito ▾"],ticker:"Cittadinanza Globale dell'Umanità ✦ L'essere umano prima di ogni appartenenza ✦ Pace, libertà e dignità sono un diritto di ogni essere umano ✦ La Terra è la nostra casa ✦ ",headings:{goals:"I nostri dieci obiettivi"}}});</script>
@@ -877,7 +877,7 @@ var ad=dir==="rtl"?"normal":"reverse";
 document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.indexOf("✦")>-1){if(u.ticker&&e.textContent!==u.ticker)e.textContent=u.ticker;[e,e.parentElement].forEach(function(x){if(!x)return;if(x.style.direction!==dir)x.style.direction=dir;if(x.style.animationDirection!==ad)x.style.animationDirection=ad})}});}
 }catch(e){}applying=false}
 var t;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(run,40)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["lang","dir"]});
-setInterval(run,120);
+addEventListener('load',run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()};
 </script>
 <script id="gch-ru-v10">gchI18n("ru","ltr",{title:"Глобальное гражданство человечества — Global Citizen of Humanity",goalsClosing:"Цели организации с момента основания её идеи в 2016 году; это проект для утверждения.",

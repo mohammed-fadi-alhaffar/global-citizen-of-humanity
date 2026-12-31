@@ -394,3 +394,28 @@ sync();
 new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="splash-all-languages-fix5">
+#gchTpl .gt-clip{left:5vw!important;top:0!important;width:15vw!important;height:20vw!important;font-size:7vw!important}
+#gchTpl .gt-pill{left:25vw!important;top:0!important;width:50vw!important;height:20vw!important;border-radius:999px!important}
+#gchTpl .gt-word{font-size:5.6vw!important;padding-top:2vw!important}
+#gchTpl .gt-flagrow{height:7vw!important}
+#splash .uk-lang-face{display:none!important}
+</style>
+<script id="splash-all-languages-fix5-js">
+(function(){
+var splash=document.getElementById('splash');if(!splash)return;
+function sync(){
+ var tpl=document.getElementById('gchTpl');if(!tpl)return;
+ var sel=tpl.querySelector('.gt-select');
+ splash.querySelectorAll('select').forEach(function(s){if(s!==sel&&sel&&s.querySelector('option[value="'+sel.value+'"]'))s.value=sel.value;});
+ splash.querySelectorAll('.uk-lang-face').forEach(function(el){el.remove();});
+ var clip=tpl.querySelector('.gt-clip');if(clip&&clip.textContent!=='📎')clip.textContent='📎';
+}
+sync();
+new MutationObserver(function(){sync();}).observe(splash,{childList:true,subtree:true});
+setInterval(sync,400);
+})();
+</script>
+
+<style id="splash-all-languages-fix5b">#splash:not(.gch-tpl-on) .uk-lang-face{display:flex!important}</style>

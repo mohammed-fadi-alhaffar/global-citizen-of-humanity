@@ -272,7 +272,7 @@ function build(lang){
  var d=D[lang];
  var lines=[{x:d.t[0],cap:7.6,tg:78,col:'#ffffff'},{x:d.t[1],cap:6.4,tg:78,col:'#ffffff'},{x:'G C H',cap:6.6,tg:78,gch:1},{x:'GLOBAL CITIZEN OF HUMANITY',cap:5.0,tg:80,col:'#ffffff'},{x:d.s[0],cap:5.2,tg:80,col:'#9fd0ff'},{x:d.s[1],cap:5.2,tg:80,col:'#9fd0ff'}];
  var linesHtml=lines.map(function(L,i){
-  var content=L.gch?('<span style="color:#f2d492">(</span><span style="color:'+d.c[0]+'">G</span>&nbsp;<span style="color:'+d.c[1]+'">C</span>&nbsp;<span style="color:'+d.c[2]+'">H</span><span style="color:#f2d492">)</span>'):L.x;
+  var content=L.gch?('<span style="color:#f2d492">(</span><span style="color:#f2d492">G</span>&nbsp;<span style="color:#f2d492">C</span>&nbsp;<span style="color:#f2d492">H</span><span style="color:#f2d492">)</span>'):L.x;
   return '<div class="gt-line" style="top:'+(80+i*10)+'vw;font-size:'+fit(L.x,L.cap,L.tg)+'vw;color:'+(L.col||'#fff')+'">'+content+'</div>';
  }).join('');
  var opts=OPTS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lang?' selected':'')+'>'+o[1]+'</option>';}).join('');

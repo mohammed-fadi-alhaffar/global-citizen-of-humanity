@@ -1,5 +1,5 @@
-// Global Citizen of Humanity — service worker v152 force-clear no-splashback: clear old blank cache, network-first pages
-const CACHE = 'gch-v152-forceclear-no-splashback-20270102';
+// Global Citizen of Humanity — service worker v153 force-clear no-splashback: clear old blank cache, network-first pages
+const CACHE = 'gch-v153-forceclear-no-splashback-20270102';
 const SHELL = ['./','./index.html','./manifest.webmanifest','./icon-centered-192.png?v=navy2','./icon-centered-512.png?v=navy2','./icon-centered-maskable-512.png?v=navy2','./share-ar.png?v=card2'];
 self.addEventListener('install',(event)=>{event.waitUntil(caches.open(CACHE).then((cache)=>cache.addAll(SHELL.map((u)=>new Request(u,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',(event)=>{event.waitUntil(caches.keys().then((keys)=>Promise.all(keys.filter((k)=>k!==CACHE).map((k)=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>self.clients.matchAll({type:'window'})).then((clients)=>clients.forEach((c)=>{try{c.navigate(c.url);}catch(e){}})));});

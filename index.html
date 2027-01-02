@@ -267,7 +267,7 @@ function fit(text,cap,target){
  return Math.round(size*100)/100;
 }
 function build(lang){
- var old=document.getElementById('gchTpl');if(old)old.remove();
+ var old=document.getElementById('gchTpl');var oldLogo=old?old.querySelector('.gt-logo'):null;
  if(!D[lang])lang='ar';
  var d=D[lang];
  var lines=[{x:d.t[0],cap:7.6,tg:78,col:'#ffffff'},{x:d.t[1],cap:6.4,tg:78,col:'#ffffff'},{x:'G C H',cap:6.6,tg:78,gch:1},{x:'GLOBAL CITIZEN OF HUMANITY',cap:5.0,tg:80,col:'#ffffff'},{x:d.s[0],cap:5.2,tg:80,col:'#9fd0ff'},{x:d.s[1],cap:5.2,tg:80,col:'#9fd0ff'}];
@@ -284,7 +284,7 @@ function build(lang){
  +'<img class="gt-logo" src="'+logoSrc+'" alt="">'
  +linesHtml
  +'<button type="button" class="gt-enter"><div class="gt-entry">'+d.e+'</div><div class="gt-enterflag">'+flag(d.f,34)+'</div></button>';
- splash.appendChild(div);
+ if(oldLogo){var nl=div.querySelector('.gt-logo');if(nl)nl.replaceWith(oldLogo);}if(old){div.dataset.adj='1';old.replaceWith(div);}else{splash.appendChild(div);}
  splash.classList.add('gch-tpl-on');
  div.querySelector('.gt-enter').addEventListener('click',function(){try{sessionStorage.setItem('gchEntered','1')}catch(e){}var back=document.getElementById('splashBack');if(back)back.remove();document.documentElement.style.overflow='';document.body.style.overflow='';document.body.style.position='';document.body.style.width='';splash.classList.add('hide');splash.style.setProperty('display','none','important');splash.style.setProperty('pointer-events','none','important');window.scrollTo(0,0);});
  div.querySelector('.gt-clip').addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}});

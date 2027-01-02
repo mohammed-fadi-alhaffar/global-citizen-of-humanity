@@ -9,10 +9,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate centered navy icons
         run: |
-          convert logo-header-white-transparent.png -trim +repage -resize 400x400 -background '#041a3d' -gravity center -extent 512x512 icon-centered-512.png
-          convert logo-header-white-transparent.png -trim +repage -resize 340x340 -background '#041a3d' -gravity center -extent 512x512 icon-centered-maskable-512.png
-          convert logo-header-white-transparent.png -trim +repage -resize 150x150 -background '#041a3d' -gravity center -extent 192x192 icon-centered-192.png
-          convert logo-header-white-transparent.png -trim +repage -resize 140x140 -background '#041a3d' -gravity center -extent 180x180 apple-touch-icon-centered.png
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          src = Image.open('logo-header-white-transparent.png').convert('RGBA')
+          bbox = src.getchannel('A').getbbox()
+          logo = src.crop(bbox)
+          def make(size, logo_size, out):
+              canvas = Image.new('RGBA', (size, size), (4, 26, 61, 255))
+              w, h = logo.size
+              scale = min(logo_size / w, logo_size / h)
+              resized = logo.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+              canvas.alpha_composite(resized, ((size - resized.width) // 2, (size - resized.height) // 2))
+              canvas.convert('RGB').save(out)
+          make(512, 400, 'icon-centered-512.png')
+          make(512, 340, 'icon-centered-maskable-512.png')
+          make(192, 150, 'icon-centered-192.png')
+          make(180, 140, 'apple-touch-icon-centered.png')
+          PY
       - name: Commit icons
         run: |
           git config user.name github-actions

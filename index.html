@@ -303,7 +303,7 @@ var saved=null;try{saved=localStorage.getItem('gchLang');}catch(e){}
 var lang=param||saved||document.documentElement.lang;
 if(param&&param!=='nl'&&param!=='uk'&&param!=='ur'&&window.apply)apply(param);
 if(lang==='nl'||lang==='uk'||lang==='ur'){document.documentElement.lang=lang;document.documentElement.dir=(lang==='ur'?'rtl':'ltr');}
-build(lang);document.addEventListener('pointerdown',function(e){var m=e.target&&e.target.closest?e.target.closest('#gch-lang-menu,#gch-lang-drop,#gch-lang-final,#gch-lang-final2,#gch-lang-drop2'):null;if(m){document.querySelectorAll('#gch-lang-menu,#gch-lang-drop,#gch-lang-final,#gch-lang-final2,#gch-lang-drop2').forEach(function(el){el.style.setProperty('display','none','important');el.style.setProperty('visibility','hidden','important')});if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}},true);var pf=document.createElement('div');pf.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none';pf.innerHTML=['org','gb','en','it','ru','il','he','de','fr','uk','pk','ur','nl'].map(function(k){return flag(k,36)+flag(k,34)}).join('');splash.appendChild(pf);var pi=new Image();pi.src='logo-white-clean.png';
+build(lang);var pf=document.createElement('div');pf.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none';pf.innerHTML=['org','gb','en','it','ru','il','he','de','fr','uk','pk','ur','nl'].map(function(k){return flag(k,36)+flag(k,34)}).join('');splash.appendChild(pf);var pi=new Image();pi.src='logo-white-clean.png';
 })();
 </script>
 

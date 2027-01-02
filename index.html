@@ -284,7 +284,7 @@ function build(lang){
  +'<img class="gt-logo" src="'+logoSrc+'" alt="">'
  +linesHtml
  +'<button type="button" class="gt-enter"><div class="gt-entry">'+d.e+'</div><div class="gt-enterflag">'+flag(d.f,34)+'</div></button>';
- if(oldLogo){var nl=div.querySelector('.gt-logo');if(nl)nl.replaceWith(oldLogo);}if(old){div.dataset.adj='1';old.replaceWith(div);}else{splash.appendChild(div);}
+ if(old){var a=old.querySelectorAll('*'),b=div.querySelectorAll('*');for(var i=0;i<a.length&&i<b.length;i++){var x=a[i],y=b[i];if(x.tagName!==y.tagName)continue;if(y.className&&String(y.className).indexOf('gt-flagwrap')>=0){x.innerHTML=y.innerHTML;}else if(!y.children.length&&x.textContent!==y.textContent){x.textContent=y.textContent;}var ys=y.getAttribute('style');if(ys)x.setAttribute('style',ys);}var os=old.querySelector('.gt-select'),ns=div.querySelector('.gt-select');if(os&&ns)os.value=ns.value;if(div.getAttribute('dir'))old.setAttribute('dir',div.getAttribute('dir'));old.dataset.adj='1';}else{splash.appendChild(div);}
  splash.classList.add('gch-tpl-on');
  div.querySelector('.gt-enter').addEventListener('click',function(){try{sessionStorage.setItem('gchEntered','1')}catch(e){}var back=document.getElementById('splashBack');if(back)back.remove();document.documentElement.style.overflow='';document.body.style.overflow='';document.body.style.position='';document.body.style.width='';splash.classList.add('hide');splash.style.setProperty('display','none','important');splash.style.setProperty('pointer-events','none','important');window.scrollTo(0,0);});
  div.querySelector('.gt-clip').addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}});

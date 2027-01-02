@@ -1,0 +1,22 @@
+name: make-icon
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  icon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate centered navy icons
+        run: |
+          convert logo-header-white-transparent.png -trim +repage -resize 400x400 -background '#041a3d' -gravity center -extent 512x512 icon-centered-512.png
+          convert logo-header-white-transparent.png -trim +repage -resize 340x340 -background '#041a3d' -gravity center -extent 512x512 icon-centered-maskable-512.png
+          convert logo-header-white-transparent.png -trim +repage -resize 150x150 -background '#041a3d' -gravity center -extent 192x192 icon-centered-192.png
+          convert logo-header-white-transparent.png -trim +repage -resize 140x140 -background '#041a3d' -gravity center -extent 180x180 apple-touch-icon-centered.png
+      - name: Commit icons
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add icon-centered-512.png icon-centered-maskable-512.png icon-centered-192.png apple-touch-icon-centered.png
+          git commit -m 'أيقونات كحلية جديدة بشعار موسّط' || exit 0
+          git push
